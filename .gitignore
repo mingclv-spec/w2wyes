@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+credentials*.json
+pairs.json
+accessibility-report.json
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.zip
