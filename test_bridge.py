@@ -37,4 +37,20 @@ class Tests(unittest.TestCase):
     def test_reject_blank_message(self):
         r=DryRunRouter(); r.start(Pair("A","B"))
         with self.assertRaises(ValueError): r.preview("WeChat"," ")
+    def test_detection_report(self):
+        import json
+        from bridge_core import detection_summary
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "report.json"
+            wechat = dict(app="WeChat", controls=63, control_types={"ControlType.Button": 24})
+            whatsapp = dict(app="WhatsApp", controls=5,
+                            control_types={"ControlType.Window": 1, "ControlType.Pane": 4})
+            path.write_text(json.dumps({"windows": [wechat, whatsapp, wechat]}), encoding="utf-8-sig")
+            summary = detection_summary(path)
+            self.assertIn("WeChat: Detected (2", summary)
+            self.assertIn("WhatsApp: Detected (1", summary)
+            self.assertEqual(summary.count("Only windows and panes"), 1)
+            path.write_text('{"windows":[]}', encoding="utf-8")
+            self.assertEqual(detection_summary(path).count("No matching window"), 2)
+
 if __name__=="__main__": unittest.main()
