@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
-from bridge_core import Pair, load_pairs, store_pairs, add_pair, DryRunRouter
+from bridge_core import detection_summary, Pair, load_pairs, store_pairs, add_pair, DryRunRouter
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "T14ChatBridge"
@@ -190,7 +190,15 @@ class App:
             if proc.returncode != 0 or not report.exists():
                 messagebox.showerror("Check failed","PowerShell accessibility check did not complete. Run probe.ps1 manually from a trusted terminal; do not bypass your organization's execution policy.")
                 return
-            messagebox.showinfo("Check complete",f"Report saved locally:\n{report}\n\nSend this report to ChatGPT to calibrate the actual applications. It contains control types and counts, not chat text.")
+            try:
+                summary = detection_summary(report)
+            except (OSError, ValueError, KeyError, TypeError):
+                messagebox.showerror("Check failed", f"Could not read the report at {report}")
+                return
+            messagebox.showinfo("Window detection", (
+                f"{summary}\n\nChat access is unverified. This version only supports "
+                f"manual copying and sending.\n\nReport saved locally:\n{report}"
+            ))
             os.startfile(str(DATA))
         self.root.after(250,poll)
 
