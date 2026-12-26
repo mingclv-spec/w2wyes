@@ -97,3 +97,23 @@ class DryRunRouter:
         destination = "WhatsApp" if origin == "WeChat" else "WeChat"
         name = self.active.whatsapp if destination == "WhatsApp" else self.active.wechat
         return Preview(message_id, origin, destination, name, message)
+
+
+def detection_summary(path):
+    """Summarize UI Automation observations without inferring chat access."""
+    import json
+    windows = json.loads(path.read_text(encoding="utf-8-sig"))["windows"]
+    if not isinstance(windows, list):
+        raise ValueError("Invalid window list")
+    lines = []
+    for app in ("WeChat", "WhatsApp"):
+        matches = [w for w in windows if w["app"] == app]
+        if not matches:
+            lines.append(f"{app}: No matching window found. Open the app and retry.")
+            continue
+        lines.append(f"{app}: Detected ({len(matches)} window(s)).")
+        if all(w["controls"] > 0 and w["control_types"] and
+               set(w["control_types"]) <= {"ControlType.Window", "ControlType.Pane"}
+               for w in matches):
+            lines.append("Only windows and panes visible. Open a chat and retry.")
+    return "\n".join(lines)
