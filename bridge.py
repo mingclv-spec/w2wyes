@@ -15,7 +15,7 @@ class App:
     def __init__(self, root):
         self.root = root
         root.title("T14 Chat Bridge — Preview")
-        root.geometry("720x680")
+        root.geometry("740x705")
         root.minsize(620, 600)
         self.router = DryRunRouter()
         self.current = None
@@ -33,7 +33,7 @@ class App:
         panel = ttk.Frame(root, padding=20)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="WeChat ↔ WhatsApp", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(panel, text="One-to-one conversation mapping · local only · no automatic sending").pack(anchor="w", pady=(2, 14))
+        ttk.Label(panel, text="One-to-one conversation mapping · local only · live mode requires separate activation").pack(anchor="w", pady=(2, 14))
         pairs_frame = ttk.LabelFrame(panel, text="Conversation pairs", padding=10)
         pairs_frame.pack(fill="x")
         self.list = ttk.Treeview(pairs_frame, columns=("wechat","whatsapp"), show="headings", height=4, selectmode="browse")
@@ -69,6 +69,7 @@ class App:
         self.copy_button.pack(side="right")
         self.result = tk.StringVar(value="No message sent by this app.")
         ttk.Label(preview, textvariable=self.result, wraplength=620).pack(anchor="w", pady=(8,0))
+        ttk.Button(panel, text="Live bridge / OCR", command=self.live).pack(anchor="w", pady=3)
         self.probe_button = ttk.Button(panel, text="Check installed apps / accessibility", command=self.probe)
         self.probe_button.pack(anchor="w")
         ttk.Label(panel, text="The check reads control types and counts only. The report contains no message text or contact names.", wraplength=620).pack(anchor="w", pady=(4,0))
@@ -166,6 +167,15 @@ class App:
         self.root.update_idletasks()
         self.invalidate()
         self.result.set("Copied. Verify the destination and send manually; no message was sent by this app.")
+    def live(self):
+        i = self.index()
+        if i is None:
+            messagebox.showinfo("Live bridge", "Select a conversation pair first.")
+            return
+        self.pause()
+        from live import open_live
+        open_live(self.root, self.pairs[i])
+
     def probe(self):
         if os.name != "nt":
             messagebox.showinfo("Windows required", "Run this check on the T14 Windows computer.")
@@ -206,3 +216,4 @@ if __name__ == "__main__":
     root = tk.Tk()
     App(root)
     root.mainloop()
+
